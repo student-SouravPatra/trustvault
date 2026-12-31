@@ -1,0 +1,151 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-trustvault}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-trustvault_local_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-trustvault}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-trustvault} -d ${POSTGRES_DB:-trustvault}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:-trustvault_minio_local}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-trustvault_minio_local_secret}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - miniodata:/data
+
+  anvil:
+    image: ghcr.io/foundry-rs/foundry:latest
+    entrypoint: ["anvil"]
+    command: ["--host", "0.0.0.0", "--port", "8545", "--chain-id", "31337", "--block-time", "1"]
+    ports:
+      - "8545:8545"
+
+  contracts-deployer:
+    image: ghcr.io/foundry-rs/foundry:latest
+    depends_on:
+      - anvil
+    working_dir: /workspace/contracts
+    volumes:
+      - ./contracts:/workspace/contracts
+    environment:
+      DEPLOYER_ADDRESS: ${DEPLOYER_ADDRESS:-}
+      DEPLOYER_PRIVATE_KEY: ${DEPLOYER_PRIVATE_KEY:-}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >
+        if [ -z "$DEPLOYER_PRIVATE_KEY" ]; then
+          echo "DEPLOYER_PRIVATE_KEY not set in .env; skipping auto-deploy.";
+          exit 0;
+        fi &&
+        sleep 3 &&
+        forge script script/Deploy.s.sol:DeployTrustVault
+        --rpc-url http://anvil:8545
+        --private-key "$DEPLOYER_PRIVATE_KEY"
+        --broadcast
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      dockerfile: infra/docker/api.Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APP_ENV: development
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-trustvault}:${POSTGRES_PASSWORD:-trustvault_local_dev}@db:5432/${POSTGRES_DB:-trustvault}
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+      STORAGE_BACKEND: minio
+      S3_ENDPOINT_URL: http://minio:9000
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-trustvault_minio_local}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-trustvault_minio_local_secret}
+      S3_BUCKET: ${S3_BUCKET:-trustvault-ciphertext}
+      ACTIVE_CHAIN: local
+      CHAIN_RPC_URL: http://anvil:8545
+      CHAIN_ID: "31337"
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_started
+      anvil:
+        condition: service_started
+    volumes:
+      - ./apps/api:/app/apps/api
+      - ./ml:/app/ml
+      - ./zk:/app/zk
+
+  worker:
+    build:
+      context: .
+      dockerfile: infra/docker/api.Dockerfile
+    command: ["celery", "-A", "apps.api.app.workers.celery_app:celery_app", "worker", "--loglevel=info", "--concurrency=2"]
+    environment:
+      APP_ENV: development
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-trustvault}:${POSTGRES_PASSWORD:-trustvault_local_dev}@db:5432/${POSTGRES_DB:-trustvault}
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+      STORAGE_BACKEND: minio
+      S3_ENDPOINT_URL: http://minio:9000
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-trustvault_minio_local}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-trustvault_minio_local_secret}
+      S3_BUCKET: ${S3_BUCKET:-trustvault-ciphertext}
+      ACTIVE_CHAIN: local
+      CHAIN_RPC_URL: http://anvil:8545
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./apps/api:/app/apps/api
+      - ./ml:/app/ml
+
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: ../../infra/docker/web.Dockerfile
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
+      NEXT_PUBLIC_DEFAULT_LOCALE: en
+      NEXT_PUBLIC_ACTIVE_CHAIN: local
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
+  miniodata:

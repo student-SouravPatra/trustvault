@@ -1,0 +1,72 @@
+# Environment & Secrets (NEVER commit real secrets)
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+*.p12
+*.mnemonic
+
+# Node / Next.js
+node_modules/
+apps/web/.next/
+apps/web/out/
+apps/web/coverage/
+.turbo/
+npm-debug.log*
+yarn-error.log*
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+htmlcov/
+.coverage
+
+# Databases & local storage dumps
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+*.sql.gz
+*.dump
+data/
+apps/api/data/
+
+# ML binary artifacts & datasets (reproduce via `make ml-train`)
+*.pkl
+*.joblib
+*.pt
+*.pth
+*.onnx
+*.bin
+ml/*/data/
+
+# Foundry / Hardhat / Solidity
+contracts/out/
+contracts/cache/
+contracts/broadcast/*/dry-run/
+contracts/lib/
+artifacts/
+cache/
+
+# ZK large trusted-setup files
+zk/build/*.ptau
+zk/build/*.zkey
+
+# Docker & IDE & OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*.log
+playwright-report/
+test-results/

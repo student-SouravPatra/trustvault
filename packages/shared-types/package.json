@@ -1,0 +1,8 @@
+{
+  "name": "@trustvault/shared-types",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared TypeScript domain types for TrustVault web, API clients, and integrations.",
+  "main": "index.ts",
+  "types": "index.ts"
+}
