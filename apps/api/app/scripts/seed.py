@@ -4,14 +4,13 @@ from __future__ import annotations
 
 import hashlib
 import secrets
-from datetime import timedelta
 
 from sqlalchemy.orm import Session
 
 from apps.api.app.api.anchor import run_merkle_batch
 from apps.api.app.chain.merkle import make_leaf, make_salted_hash
 from apps.api.app.core.database import SessionLocal, init_db
-from apps.api.app.core.security import derive_smart_account_address, hash_value, utcnow
+from apps.api.app.core.security import derive_smart_account_address, hash_value
 from apps.api.app.identity.did_vc import generate_did_key, issue_verifiable_credential
 from apps.api.app.ml.assistant import draft_agreement
 from apps.api.app.models import (
