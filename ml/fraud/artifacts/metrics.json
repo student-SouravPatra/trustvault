@@ -1,0 +1,16 @@
+{
+  "model_version": "iforest-remit-v1.0.0",
+  "algorithm": "IsolationForest",
+  "train_samples": 576,
+  "test_samples": 224,
+  "precision": 0.8421,
+  "recall": 1.0,
+  "f1": 0.9143,
+  "false_positive_rate": 0.1042,
+  "confusion_matrix": {
+    "tp": 80,
+    "tn": 129,
+    "fp": 15,
+    "fn": 0
+  }
+}

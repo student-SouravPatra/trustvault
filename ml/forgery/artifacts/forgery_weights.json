@@ -1,0 +1,10 @@
+{
+  "model_version": "ela-spatial-v1.1.0",
+  "weights": {
+    "w_mean": -0.27375,
+    "w_std": 1.56136,
+    "w_max_ratio": 1.72265,
+    "w_hot_cells": 0.0,
+    "bias": -3.51454
+  }
+}

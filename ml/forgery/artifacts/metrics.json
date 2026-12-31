@@ -1,0 +1,18 @@
+{
+  "model_version": "ela-spatial-v1.1.0",
+  "dataset": "synthetic_ela_benchmark",
+  "total_samples": 160,
+  "train_samples": 120,
+  "test_samples": 40,
+  "accuracy": 1.0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0,
+  "false_positive_rate": 0.0,
+  "confusion_matrix": {
+    "tp": 20,
+    "tn": 20,
+    "fp": 0,
+    "fn": 0
+  }
+}

@@ -53,8 +53,8 @@ contracts/out/
 contracts/cache/
 contracts/broadcast/*/dry-run/
 contracts/lib/
-artifacts/
-cache/
+/artifacts/
+/cache/
 
 # ZK large trusted-setup files
 zk/build/*.ptau

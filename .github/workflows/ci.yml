@@ -21,13 +21,13 @@ jobs:
         run: pip install -r apps/api/requirements.txt pytest pytest-cov ruff
       - name: Lint Python
         run: ruff check apps/api/app ml/ scripts/
-      - name: Offline verification checks
-        run: python scripts/verify_offline.py
       - name: Train & evaluate ML models
         run: |
           python ml/forgery/train.py --samples 160
           python ml/fraud/train.py --samples 800
           python ml/ocr/eval.py
+      - name: Offline verification checks
+        run: python scripts/verify_offline.py
       - name: Run API tests
         env:
           DATABASE_URL: sqlite:///./data/test_ci.db
