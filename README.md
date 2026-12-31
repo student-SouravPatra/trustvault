@@ -214,7 +214,7 @@ All contracts reside in [`contracts/src/`](contracts/src/) (Solidity `0.8.24`, i
 | `SecurityBase.sol` | Inline `Ownable`, `Pausable`, `ReentrancyGuard`, `MerkleProofLib` | Abstract primitives | `OwnershipTransferred`, `Paused`, `Unpaused` |
 
 - **Deployed testnet addresses**: **None yet** (only local Anvil deployment script [`Deploy.s.sol`](contracts/script/Deploy.s.sol) is provided).
-- **Gas report**: **Not yet generated** (`forge` binary unavailable on build host).
+- **Gas report / Foundry tests**: **11 passed, 0 failed** in GitHub Actions (`contracts` job, 18.43ms; `forge test --gas-report -vv`). Testnet deployments are still pending.
 - **Audit status**: **Unaudited prototype.** Do not use with real funds. Swap inline `SecurityBase.sol` for audited `@openzeppelin/contracts` v5 and complete an external audit before mainnet.
 
 ---
