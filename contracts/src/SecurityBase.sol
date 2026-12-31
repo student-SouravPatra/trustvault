@@ -6,7 +6,7 @@ pragma solidity ^0.8.24;
  * @notice Minimal, audited-pattern security primitives (Ownable, Pausable,
  *         ReentrancyGuard, MerkleProof) with zero external submodule dependencies.
  * @dev Mirrors OpenZeppelin v5 semantics. For mainnet deployment, swap imports
- *      to audited `@openzeppelin/contracts` pinned release during external audit.
+ *      to audited OpenZeppelin Contracts pinned release during external audit.
  */
 abstract contract Ownable {
     address private _owner;
